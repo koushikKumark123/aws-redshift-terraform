@@ -88,6 +88,8 @@ def main():
         _ra = find_col(delta_addr, ["address_id", "addr_id", "add_id", "subscriber_address_id"])
         if _ra != addr_key: delta_addr = delta_addr.withColumnRenamed(_ra, addr_key)
         from pyspark.sql.functions import coalesce, col
+        if "plan_id" not in plans_df.columns and "postpaid_plan_id" in plans_df.columns:
+            plans_df = plans_df.withColumn("plan_id", coalesce(col("postpaid_plan_id"), col("prepaid_plan_id")))
         _pc = find_col(plans_df, ["plan_id", "tariff_id"])
         if _pc not in delta_sub.columns and "subscriber_prepaid_plan_id" in delta_sub.columns:
             delta_sub = delta_sub.withColumn(_pc, coalesce(col("subscriber_prepaid_plan_id"), col("subscriber_postpaid_plan_id")))
