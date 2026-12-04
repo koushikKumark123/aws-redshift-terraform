@@ -82,10 +82,18 @@ def main():
 
         if "ct_id" in delta_addr.columns and "city_id" not in delta_addr.columns:
             delta_addr = delta_addr.withColumnRenamed("ct_id", "city_id")
-        city_key = find_col(delta_addr, ["city_id", "city_code", "ct_id"])
+        _sub_addr = find_col(delta_sub, ["address_id", "addr_id", "subscriber_address_id"])
+    _raw_addr = find_col(delta_addr, ["address_id", "addr_id", "add_id", "subscriber_address_id"])
+    if _raw_addr != _sub_addr:
+        delta_addr = delta_addr.withColumnRenamed(_raw_addr, _sub_addr)
+    city_key = find_col(delta_addr, ["city_id", "city_code", "ct_id"])
         country_key = find_col(city_df, ["country_id", "country_code"])
-        addr_key = find_col(delta_sub, ["address_id", "addr_id"])
-        plan_key = find_col(delta_sub, ["plan_id", "tariff_id"])
+        addr_key = find_col(delta_sub, ["address_id", "addr_id", "subscriber_address_id"])
+        from pyspark.sql.functions import coalesce, col
+    _plan_col = find_col(plans_df, ["plan_id", "tariff_id"])
+    if _plan_col not in delta_sub.columns and "subscriber_prepaid_plan_id" in delta_sub.columns:
+        delta_sub = delta_sub.withColumn(_plan_col, coalesce(col("subscriber_prepaid_plan_id"), col("subscriber_postpaid_plan_id")))
+    plan_key = find_col(delta_sub, ["plan_id", "tariff_id"])
         staff_key = find_col(delta_comp, ["staff_id", "assigned_staff_id"])
         sub_key = find_col(delta_comp, ["subscriber_id", "sub_id"])
         comp_pk = find_col(delta_comp, ["complaint_id", "comp_id"])

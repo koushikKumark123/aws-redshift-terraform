@@ -87,8 +87,15 @@ def main():
             country_df, on=country_key, how="left"
         )
 
-        addr_key = find_col(subscriber_df, ["address_id", "addr_id"])
-        plan_key = find_col(subscriber_df, ["plan_id", "tariff_id"])
+        addr_key = find_col(subscriber_df, ["address_id", "addr_id", "subscriber_address_id"])
+    _raw_addr = find_col(location_df, ["address_id", "addr_id", "add_id", "subscriber_address_id"])
+    if _raw_addr != addr_key:
+        location_df = location_df.withColumnRenamed(_raw_addr, addr_key)
+        from pyspark.sql.functions import coalesce, col
+    _plan_col = find_col(plans_df, ["plan_id", "tariff_id"])
+    if _plan_col not in subscriber_df.columns and "subscriber_prepaid_plan_id" in subscriber_df.columns:
+        subscriber_df = subscriber_df.withColumn(_plan_col, coalesce(col("subscriber_prepaid_plan_id"), col("subscriber_postpaid_plan_id")))
+    plan_key = find_col(subscriber_df, ["plan_id", "tariff_id"])
         sub_pk = find_col(subscriber_df, ["subscriber_id", "sub_id"])
 
         logger.info("Enriching subscribers with location and plan dimensions")
