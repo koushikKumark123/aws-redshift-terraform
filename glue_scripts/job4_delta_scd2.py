@@ -97,6 +97,8 @@ def main():
         if _pc not in delta_sub.columns and "subscriber_prepaid_plan_id" in delta_sub.columns:
             delta_sub = delta_sub.withColumn(_pc, coalesce(col("subscriber_prepaid_plan_id"), col("subscriber_postpaid_plan_id")))
         plan_key = find_col(delta_sub, ["plan_id", "tariff_id"])
+        for _o, _n in {"cmp_id":"complaint_id","sid":"subscriber_id"}.items():
+            if _o in delta_comp.columns and _n not in delta_comp.columns: delta_comp = delta_comp.withColumnRenamed(_o, _n)
         staff_key = find_col(delta_comp, ["staff_id", "assigned_staff_id"])
         sub_key = find_col(delta_comp, ["subscriber_id", "sub_id"])
         comp_pk = find_col(delta_comp, ["complaint_id", "comp_id"])
