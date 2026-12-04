@@ -84,6 +84,9 @@ def main():
             delta_addr = delta_addr.withColumnRenamed("ct_id", "city_id")
         city_key = find_col(delta_addr, ["city_id", "city_code", "ct_id"])
         country_key = find_col(city_df, ["country_id", "country_code"])
+        _m = {"sid":"subscriber_id","name":"subscriber_name","mob":"subscriber_mob","email":"subscriber_email","add_id":"subscriber_address_id","sys_cre_date":"subscriber_sys_cre_date","sys_upd_date":"subscriber_sys_upd_date","active_flag":"subscriber_active_flag","prepaid_plan_id":"subscriber_prepaid_plan_id","postpaid_plan_id":"subscriber_postpaid_plan_id"}
+        for _o, _n in _m.items():
+            if _o in delta_sub.columns and _n not in delta_sub.columns: delta_sub = delta_sub.withColumnRenamed(_o, _n)
         addr_key = find_col(delta_sub, ["address_id", "addr_id", "subscriber_address_id"])
         _ra = find_col(delta_addr, ["address_id", "addr_id", "add_id", "subscriber_address_id"])
         if _ra != addr_key: delta_addr = delta_addr.withColumnRenamed(_ra, addr_key)
