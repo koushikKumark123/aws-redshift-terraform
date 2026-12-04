@@ -77,6 +77,8 @@ def main():
         logger.info("Combining postpaid and prepaid plan tables")
         plans_df = postpaid_df.unionByName(prepaid_df, allowMissingColumns=True)
 
+        if "ct_id" in address_df.columns and "city_id" not in address_df.columns:
+            address_df = address_df.withColumnRenamed("ct_id", "city_id")
         city_key = find_col(address_df, ["city_id", "city_code", "ct_id"])
         country_key = find_col(city_df, ["country_id", "country_code"])
 

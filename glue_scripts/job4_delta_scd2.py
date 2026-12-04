@@ -80,6 +80,8 @@ def main():
         )
         plans_df = postpaid_df.unionByName(prepaid_df, allowMissingColumns=True)
 
+        if "ct_id" in delta_addr.columns and "city_id" not in delta_addr.columns:
+            delta_addr = delta_addr.withColumnRenamed("ct_id", "city_id")
         city_key = find_col(delta_addr, ["city_id", "city_code", "ct_id"])
         country_key = find_col(city_df, ["country_id", "country_code"])
         addr_key = find_col(delta_sub, ["address_id", "addr_id"])
