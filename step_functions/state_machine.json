@@ -89,7 +89,7 @@
       "Type": "Task",
       "Resource": "arn:aws:states:::glue:startJobRun.sync",
       "Parameters": {
-        "JobName": "cc-job3-historical-master"
+        "JobName": "customer-complaints-historical-load"
       },
       "Retry": [
         {
@@ -127,7 +127,7 @@
       "Type": "Task",
       "Resource": "arn:aws:states:::glue:startJobRun.sync",
       "Parameters": {
-        "JobName": "cc-job4-delta-scd2"
+        "JobName": "customer-complaints-delta-scd2-load"
       },
       "Retry": [
         {
