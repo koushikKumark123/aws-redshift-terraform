@@ -1,5 +1,5 @@
 {
-  "Comment": "Customer Complaints Service ETL - Parallel Staging + Sequential SCD Type 2",
+  "Comment": "Customer Complaints Incremental SCD Type 2 ETL Pipeline",
   "StartAt": "ParallelRawTransformations",
   "States": {
     "ParallelRawTransformations": {
@@ -12,13 +12,26 @@
               "Type": "Task",
               "Resource": "arn:aws:states:::glue:startJobRun.sync",
               "Parameters": {
-                "JobName": "${job1_name}"
+                "JobName": "cc-job1-subscriber-dim"
               },
               "Retry": [
                 {
-                  "ErrorEquals": ["Glue.ConcurrentRunsExceededException"],
+                  "ErrorEquals": [
+                    "Glue.ConcurrentRunExceededException"
+                  ],
                   "IntervalSeconds": 30,
                   "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                },
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.InternalServiceException",
+                    "States.TaskFailed",
+                    "States.Timeout"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 2,
                   "BackoffRate": 2.0
                 }
               ],
@@ -33,13 +46,26 @@
               "Type": "Task",
               "Resource": "arn:aws:states:::glue:startJobRun.sync",
               "Parameters": {
-                "JobName": "${job2_name}"
+                "JobName": "cc-job2-complaint-staff"
               },
               "Retry": [
                 {
-                  "ErrorEquals": ["Glue.ConcurrentRunsExceededException"],
+                  "ErrorEquals": [
+                    "Glue.ConcurrentRunExceededException"
+                  ],
                   "IntervalSeconds": 30,
                   "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                },
+                {
+                  "ErrorEquals": [
+                    "Glue.AWSGlueException",
+                    "Glue.InternalServiceException",
+                    "States.TaskFailed",
+                    "States.Timeout"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 2,
                   "BackoffRate": 2.0
                 }
               ],
@@ -50,7 +76,10 @@
       ],
       "Catch": [
         {
-          "ErrorEquals": ["States.ALL"],
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_info",
           "Next": "PipelineFailed"
         }
       ],
@@ -60,19 +89,35 @@
       "Type": "Task",
       "Resource": "arn:aws:states:::glue:startJobRun.sync",
       "Parameters": {
-        "JobName": "${job3_name}"
+        "JobName": "cc-job3-historical-master"
       },
       "Retry": [
         {
-          "ErrorEquals": ["Glue.ConcurrentRunsExceededException"],
+          "ErrorEquals": [
+            "Glue.ConcurrentRunExceededException"
+          ],
           "IntervalSeconds": 30,
           "MaxAttempts": 3,
           "BackoffRate": 2.0
+        },
+        {
+          "ErrorEquals": [
+            "Glue.AWSGlueException",
+            "Glue.InternalServiceException",
+            "States.TaskFailed",
+            "States.Timeout"
+          ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
         }
       ],
       "Catch": [
         {
-          "ErrorEquals": ["States.ALL"],
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_info",
           "Next": "PipelineFailed"
         }
       ],
@@ -82,19 +127,35 @@
       "Type": "Task",
       "Resource": "arn:aws:states:::glue:startJobRun.sync",
       "Parameters": {
-        "JobName": "${job4_name}"
+        "JobName": "cc-job4-delta-scd2"
       },
       "Retry": [
         {
-          "ErrorEquals": ["Glue.ConcurrentRunsExceededException"],
+          "ErrorEquals": [
+            "Glue.ConcurrentRunExceededException"
+          ],
           "IntervalSeconds": 30,
           "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        },
+        {
+          "ErrorEquals": [
+            "Glue.AWSGlueException",
+            "Glue.InternalServiceException",
+            "States.TaskFailed",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
           "BackoffRate": 2.0
         }
       ],
       "Catch": [
         {
-          "ErrorEquals": ["States.ALL"],
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error_info",
           "Next": "PipelineFailed"
         }
       ],
@@ -105,8 +166,8 @@
     },
     "PipelineFailed": {
       "Type": "Fail",
-      "Error": "ETLPipelineExecutionError",
-      "Cause": "One or more AWS Glue ETL jobs failed during execution."
+      "Error": "ETLPipelineExecutionFailed",
+      "Cause": "One or more AWS Glue ETL jobs failed after retries."
     }
   }
 }
