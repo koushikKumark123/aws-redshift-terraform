@@ -77,7 +77,7 @@ def main():
         logger.info("Combining postpaid and prepaid plan tables")
         plans_df = postpaid_df.unionByName(prepaid_df, allowMissingColumns=True)
 
-        city_key = find_col(address_df, ["city_id", "city_code"])
+        city_key = find_col(address_df, ["city_id", "city_code", "ct_id"])
         country_key = find_col(city_df, ["country_id", "country_code"])
 
         logger.info("Joining address -> city -> country hierarchy")
